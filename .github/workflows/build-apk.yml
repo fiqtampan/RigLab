@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract project
+        run: unzip -q riglab-github.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -15,15 +17,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
-      - run: npm run build
-      - run: npx cap add android
-      - run: npx cap sync android
-      - working-directory: android
+      - name: Install
+        working-directory: riglab
+        run: npm install
+      - name: Build web
+        working-directory: riglab
+        run: npm run build
+      - name: Add Android
+        working-directory: riglab
+        run: npx cap add android
+      - name: Sync
+        working-directory: riglab
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: riglab/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: RigLab-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: riglab/android/app/build/outputs/apk/debug/app-debug.apk
